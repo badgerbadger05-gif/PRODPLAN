@@ -1467,6 +1467,7 @@ def build_compact_current_production_control_payload(
     affected_item_ids: Sequence[int] | None = None,
     custody_override: Any | None = None,
     use_target_material_context: bool = False,
+    use_current_stock_bins: bool = False,
     reservation_views_override: Sequence[Any] | None = None,
 ) -> dict[str, Any]:
     """Build the production-control current DTO without generation staging.
@@ -1559,6 +1560,7 @@ def build_compact_current_production_control_payload(
                     target.id if use_target_material_context else parent.id
                 ),
                 _current_only=not use_target_material_context,
+                _use_current_stock_bins=use_current_stock_bins,
                 _custody_override=custody_override,
             )
         )
@@ -1884,6 +1886,7 @@ def build_compact_current_production_control_payload(
             target.id if use_target_material_context else parent.id
         ),
         _current_only=not use_target_material_context,
+        _use_current_stock_bins=use_current_stock_bins,
         _custody_override=custody_override,
     )
     # Preserve the same row-level BOM membership used by ordinary production
@@ -1966,6 +1969,7 @@ def build_compact_current_production_control_payload(
             ),
             "_current_only": not use_target_material_context,
             "_allow_synthetic_ids": True,
+            "_use_current_stock_bins": use_current_stock_bins,
         }
         if custody_override is not None:
             preview_kwargs["_custody_override"] = custody_override

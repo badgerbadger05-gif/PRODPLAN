@@ -1178,6 +1178,7 @@ def test_compact_current_make_snapshots_use_one_detailed_bulk_preview(
         "ledger_generation_id": int(parent.id),
         "_current_only": True,
         "_allow_synthetic_ids": True,
+        "_use_current_stock_bins": False,
     }
     proposal_rows = [row for row in payload["rows"] if row.get("product_id") is None]
     assert len(proposal_rows) == 2
@@ -1443,6 +1444,51 @@ def test_compact_production_reuses_unchanged_parent_material_snapshot(
     )
     assert len(changed_payload["rows"]) == changed_payload["meta"]["row_count"] == 1
     assert calls == [product.product_id]
+
+
+def test_bounded_make_proposal_keeps_unchanged_stock_at_full_quantity(db_session):
+    from app.services.production_control_material_availability import preview_make_work_item_materials
+    from app.services.production_material_custody import MaterialCustodyState
+
+    parent = _building_generation(db_session, "paint-parent")
+    parent.status = "accepted"
+    parent.accepted_at = parent.cutoff
+    parent.capabilities = dict(CAPABILITIES)
+    db_session.add(models.PlanningTruthState(id=1, current_generation_id=parent.id))
+    run, work = _make_proposal(db_session, parent)
+    owner = db_session.get(models.ReservationEntry, work.reservation_id)
+    owner.owner_kind = "current"
+    owner.is_current = True
+    owner.current_identity = f"reservation:req:{work.requirement_id}:mode:make"
+    owner.replenishment_required_qty = 45
+    owner.replenishment_received_qty = 0
+    target = _building_generation(db_session, "paint-physical-refresh")
+    target.source_watermarks = {**target.source_watermarks, "parent_generation_id": parent.id}
+    component = db_session.query(models.SpecComponent).one()
+    db_session.add(models.StockBin(
+        ledger_generation_id=parent.id, item_id=component.item_id,
+        warehouse_ref1c="warehouse-2", on_hand=55, is_current=True,
+    ))
+    db_session.flush()
+
+    journal = build_compact_current_production_control_payload(
+        db_session, target_generation_id=target.id, parent_generation_id=parent.id,
+        assembly_payload={"queue_rows": []}, drum_payload={"rows": []}, shelf_payload={"rows": []},
+        accepted_run_ids=[run.run_id], use_target_material_context=True,
+        use_current_stock_bins=True, custody_override=MaterialCustodyState(),
+    )
+    proposal = next(row for row in journal["rows"] if row.get("product_id") is None)
+    full = proposal["material_coverage_snapshot"]
+    partial = preview_make_work_item_materials(
+        db_session, work_item_id=work.id, item_id=work.item_id, quantity=40,
+        spec_id=component.spec_id, ledger_generation_id=parent.id,
+        order_number=proposal["order_number"], run_id=run.run_id, _current_only=True,
+    )
+    assert proposal["coverage_status"] == "ready"
+    for snapshot, quantity in ((partial, 40), (full, 45)):
+        assert snapshot["components"][0]["stock_qty"] == 55
+        assert snapshot["components"][0]["required_qty"] == quantity
+        assert snapshot["material_launchable_qty"] == quantity
 
 
 def test_compact_target_material_context_reads_target_stock_not_parent(db_session):

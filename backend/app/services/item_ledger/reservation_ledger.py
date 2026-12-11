@@ -450,6 +450,7 @@ def item_ledger_position(
     *,
     ledger_generation_id: Optional[int] = None,
     allow_building_read: bool = False,
+    use_current_stock_bins: bool = False,
 ) -> Dict[int, Dict[str, float]]:
     """Render pool projection `{item_id: {on_hand, incoming, reserved_soft, ...}}`."""
     generation_id = _resolve_generation_id(
@@ -463,11 +464,14 @@ def item_ledger_position(
     )
     if want is not None and not want:
         return {}
+    # Bounded physical publication updates compact bins in this transaction.
+    # Untouched owners retain ancestor provenance, so exact-generation staging
+    # is only a complete stock source for a staged build.
     on_hand_all = _ledger_on_hand_by_generation(
         db,
         generation_id,
         item_ids=want,
-        allow_building_read=allow_building_read,
+        allow_building_read=allow_building_read and not use_current_stock_bins,
     )
     incoming_all = _ledger_incoming_by_generation(
         db,

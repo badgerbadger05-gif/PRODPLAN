@@ -1002,6 +1002,7 @@ def preview_materials_bulk(
     ledger_generation_id: int,
     _current_only: bool = False,
     _custody_override: Any | None = None,
+    _use_current_stock_bins: bool = False,
 ) -> Dict[int, Dict[str, Any]]:
     """Preview bounded production products with shared Ledger read context.
 
@@ -1035,6 +1036,7 @@ def preview_materials_bulk(
         ledger_generation_id=int(ledger_generation_id),
         _current_only=_current_only,
         _custody_override=_custody_override,
+        _use_current_stock_bins=_use_current_stock_bins,
     )
 
 
@@ -1045,6 +1047,7 @@ def _preview_material_products_bulk(
     ledger_generation_id: int,
     _current_only: bool = False,
     _custody_override: Any | None = None,
+    _use_current_stock_bins: bool = False,
 ) -> Dict[int, Dict[str, Any]]:
     """Render already-resolved product objects through one shared read context."""
     ids = tuple(products_by_id)
@@ -1088,6 +1091,7 @@ def _preview_material_products_bulk(
         sorted(component_ids),
         ledger_generation_id=generation_id,
         allow_building_read=not _current_only,
+        use_current_stock_bins=_use_current_stock_bins,
     )
     if _custody_override is not None:
         custody = _custody_override
@@ -1222,6 +1226,7 @@ def preview_make_work_items_materials_bulk(
     _current_only: bool = False,
     _allow_synthetic_ids: bool = False,
     _custody_override: Any | None = None,
+    _use_current_stock_bins: bool = False,
 ) -> Dict[int, Dict[str, Any]]:
     """Render detailed MAKE snapshots with one transaction-bounded read context.
 
@@ -1289,6 +1294,7 @@ def preview_make_work_items_materials_bulk(
         ledger_generation_id=int(ledger_generation_id),
         _current_only=_current_only,
         _custody_override=_custody_override,
+        _use_current_stock_bins=_use_current_stock_bins,
     )
     result: Dict[int, Dict[str, Any]] = {}
     for product_id, payload in previews.items():
@@ -1307,6 +1313,7 @@ def preview_make_work_items_coverage(
     ledger_generation_id: int,
     _current_only: bool = False,
     _custody_override: Any | None = None,
+    _use_current_stock_bins: bool = False,
 ) -> Dict[int, Dict[str, str]]:
     """Calculate proposal material coverage in bulk for one Ledger generation.
 
@@ -1427,6 +1434,7 @@ def preview_make_work_items_coverage(
         sorted(component_ids),
         ledger_generation_id=int(ledger_generation_id),
         allow_building_read=not _current_only,
+        use_current_stock_bins=_use_current_stock_bins,
     )
     if _custody_override is not None:
         custody = _custody_override

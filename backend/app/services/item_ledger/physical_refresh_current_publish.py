@@ -2214,6 +2214,7 @@ def _publish_forward_physical_refresh_current(
         accepted_run_ids=run_ids,
         custody_override=candidate_custody_state,
         use_target_material_context=True,
+        use_current_stock_bins=True,
         reservation_views_override=merged_reservation_views,
         affected_item_ids=tuple(sorted(
             base_production_affected_item_ids
@@ -2333,6 +2334,7 @@ def _publish_forward_physical_refresh_current(
                 accepted_run_ids=run_ids,
                 custody_override=candidate_custody_state,
                 use_target_material_context=True,
+                use_current_stock_bins=True,
                 reservation_views_override=merged_reservation_views,
                 affected_item_ids=tuple(sorted(
                     base_production_affected_item_ids
@@ -2348,6 +2350,7 @@ def _publish_forward_physical_refresh_current(
                 shelf_payload=shelf_payload, accepted_run_ids=run_ids,
                 custody_override=candidate_custody_state,
                 use_target_material_context=True,
+                use_current_stock_bins=True,
                 reservation_views_override=merged_reservation_views,
                 affected_item_ids=tuple(sorted(
                     base_production_affected_item_ids
@@ -2597,6 +2600,7 @@ def _publish_forward_physical_refresh_current(
                     shelf_payload=shelf_payload, accepted_run_ids=run_ids,
                     custody_override=candidate_custody_state,
                     use_target_material_context=True,
+                    use_current_stock_bins=True,
                     reservation_views_override=merged_reservation_views,
                     affected_item_ids=tuple(sorted(
                         base_production_affected_item_ids
@@ -2611,6 +2615,7 @@ def _publish_forward_physical_refresh_current(
                 shelf_payload=shelf_payload, accepted_run_ids=run_ids,
                 custody_override=candidate_custody_state,
                 use_target_material_context=True,
+                use_current_stock_bins=True,
                 reservation_views_override=merged_reservation_views,
                 affected_item_ids=tuple(sorted(
                     base_production_affected_item_ids

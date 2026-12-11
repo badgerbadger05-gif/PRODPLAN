@@ -1423,7 +1423,11 @@ describe('ProductionControlPage — characterization', () => {
     expect(within(rowFor('Кронштейн')).getByText('Не создан')).toBeInTheDocument()
     await waitFor(() => expect(getWorkItemMaterials).toHaveBeenCalledWith(701, 10, 77, 'production:order:101', 'rev-7'))
 
-    const launchInput = screen.getByRole('spinbutton', { name: 'Количество запуска' })
+    const launchInput = screen.getByRole('spinbutton', { name: 'Количество запуска' }) as HTMLInputElement
+    launchInput.stepDown()
+    expect(launchInput.valueAsNumber).toBe(9)
+    launchInput.stepUp()
+    expect(launchInput.valueAsNumber).toBe(10)
     await user.clear(launchInput)
     await user.type(launchInput, '6')
     await user.tab()

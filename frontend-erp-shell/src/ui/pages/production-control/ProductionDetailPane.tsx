@@ -59,6 +59,9 @@ export function ProductionDetailPane({
     setOrderQtyError('')
   }, [activeRow?.journal_row_key, activeRow?.quantity])
 
+  // The number input counts native steps from its minimum.
+  const quantityMin = /^шт\.?$/iu.test(activeRow?.unit?.trim() ?? '') ? 1 : 0.001
+
   function commitLaunchQuantity() {
     if (activeRow?.work_item_id == null) return
     const value = Number(launchValue)
@@ -226,7 +229,7 @@ export function ProductionDetailPane({
                 <input
                   type="number"
                   aria-label="Количество запуска"
-                  min={0.001}
+                  min={quantityMin}
                   max={activeRow.launchable_qty ?? activeRow.quantity}
                   step={1}
                   value={launchValue}
@@ -249,7 +252,7 @@ export function ProductionDetailPane({
                 <input
                   type="number"
                   aria-label="Количество запуска"
-                  min={0.001}
+                  min={quantityMin}
                   step={1}
                   value={orderQtyValue}
                   disabled={orderQtySaving}
